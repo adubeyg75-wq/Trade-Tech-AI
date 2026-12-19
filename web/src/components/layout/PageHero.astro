@@ -1,0 +1,79 @@
+---
+/**
+ * Hero for the deeper pages. Animated (motion allowed): words rise in one by one behind a mask, background
+ * orbs drift, a pillar motif draws (trade: chart line; tech: node links; ai: sparkle path; gold: rings).
+ * Reduced motion: everything is shown in its final state. Breadcrumb for orientation.
+ */
+import { withBase } from '../../lib/site';
+interface Props {
+  title: string;
+  kicker: string;
+  intro?: string;
+  accent?: 'trade' | 'tech' | 'ai' | 'gold' | 'data';
+  crumb?: string;
+}
+const { title, kicker, intro, accent = 'gold', crumb = kicker } = Astro.props;
+const words = title.split(' ');
+---
+<section class={`page-hero page-hero--${accent} relative isolate overflow-hidden`} aria-labelledby="page-title">
+  <div class="page-hero__bg" aria-hidden="true">
+    <div class="page-hero__grid"></div>
+    <span class="orb orb--a"></span><span class="orb orb--b"></span><span class="orb orb--c"></span>
+    <svg class="page-hero__motif" viewBox="0 0 600 300" preserveAspectRatio="none">
+      {accent === 'trade' && <path pathLength="1" d="M0,240 L60,220 L100,236 L150,180 L200,196 L250,140 L300,160 L350,110 L400,126 L450,80 L500,96 L600,40" />}
+      {accent === 'tech' && <path pathLength="1" d="M60,220 L180,120 L300,200 L420,90 L540,170 M180,120 L420,90 M300,200 L540,170" />}
+      {accent === 'ai' && <path pathLength="1" d="M20,200 C120,60 220,260 320,130 S520,60 580,160" />}
+      {(accent === 'gold' || accent === 'data') && <path pathLength="1" d="M300,150 m-120,0 a120,120 0 1,0 240,0 a120,120 0 1,0 -240,0 M300,150 m-70,0 a70,70 0 1,0 140,0 a70,70 0 1,0 -140,0" />}
+    </svg>
+  </div>
+  <div class="container-x pb-14 pt-36 sm:pt-40 lg:pb-20">
+    <nav aria-label="Breadcrumb" class="page-hero__in mb-6 text-sm text-mist" style="--d:0">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href={withBase('/')} class="link-sweep hover:text-silver-100">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-silver-200">{crumb}</li>
+      </ol>
+    </nav>
+    <p class="page-hero__kicker page-hero__in mb-4 flex items-center gap-2.5 text-sm font-medium" style="--d:1">
+      <span class="page-hero__dot" aria-hidden="true"></span>{kicker}
+    </p>
+    <h1 id="page-title" class="page-hero__title text-display max-w-[56rem]">
+      {words.map((w, i) => (<><span class="w"><span style={`--i:${i}`}>{w}</span></span>{i < words.length - 1 ? ' ' : ''}</>))}
+    </h1>
+    {intro && <p class="page-hero__in mt-6 max-w-[42rem] text-lead text-silver-400" style={`--d:${2 + words.length * 0.4}`}>{intro}</p>}
+    <div class="page-hero__in mt-8" style={`--d:${3 + words.length * 0.4}`}><slot /></div>
+  </div>
+</section>
+
+<style>
+  .page-hero { --accent: var(--color-gold-400); border-bottom: 1px solid var(--color-line); }
+  .page-hero--trade { --accent: var(--color-trade); }
+  .page-hero--tech { --accent: var(--color-tech); }
+  .page-hero--ai { --accent: var(--color-ai-to); }
+  .page-hero--data { --accent: var(--color-data-300); }
+  .page-hero__kicker { color: var(--accent); }
+  .page-hero__dot { width: 0.5rem; height: 0.5rem; border-radius: 2px; background: var(--accent); transform: rotate(45deg); box-shadow: 0 0 14px var(--accent); }
+  .page-hero__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .page-hero__grid { position: absolute; inset: 0; background-image: linear-gradient(rgb(148 163 184 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(148 163 184 / 0.06) 1px, transparent 1px); background-size: 56px 56px; mask-image: radial-gradient(70% 70% at 70% 30%, #000 10%, transparent 75%); }
+  .orb { position: absolute; border-radius: 999px; opacity: 0.5; }
+  .orb--a { width: 26rem; height: 26rem; right: -6rem; top: -8rem; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 35%, transparent), transparent); }
+  .orb--b { width: 18rem; height: 18rem; right: 22%; bottom: -9rem; background: radial-gradient(closest-side, rgb(22 99 214 / 0.35), transparent); }
+  .orb--c { width: 12rem; height: 12rem; left: -4rem; top: 30%; background: radial-gradient(closest-side, rgb(244 194 61 / 0.18), transparent); }
+  .page-hero__motif { position: absolute; right: 0; bottom: 0; width: min(60%, 46rem); height: 70%; opacity: 0.55; mask-image: linear-gradient(90deg, transparent, #000 40%); }
+  .page-hero__motif path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .page-hero__title .w { display: inline-block; overflow: hidden; padding-bottom: 0.12em; margin-bottom: -0.12em; vertical-align: top; }
+  .page-hero__title .w > span { display: inline-block; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-motion) .page-hero__title .w > span { animation: ph-word 1s var(--ease-out-expo) both; animation-delay: calc(var(--i) * 70ms + 120ms); }
+    :global(.js-motion) .page-hero__in { animation: ph-in 0.9s var(--ease-out-expo) both; animation-delay: calc(var(--d) * 90ms); }
+    .orb--a { animation: orb-drift 16s ease-in-out infinite alternate; }
+    .orb--b { animation: orb-drift 21s ease-in-out -6s infinite alternate-reverse; }
+    .orb--c { animation: orb-drift 18s ease-in-out -3s infinite alternate; }
+    .page-hero__motif path { stroke-dashoffset: 1; animation: ph-draw 2.4s var(--ease-in-out-circ) 0.4s forwards; }
+  }
+  @keyframes ph-word { from { transform: translate3d(0, 105%, 0) rotate(4deg); opacity: 0; } }
+  @keyframes ph-in { from { transform: translate3d(0, 18px, 0); opacity: 0; } }
+  @keyframes orb-drift { to { transform: translate3d(-3rem, 2.5rem, 0) scale(1.12); } }
+  @keyframes ph-draw { to { stroke-dashoffset: 0; } }
+</style>

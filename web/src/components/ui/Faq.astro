@@ -1,0 +1,13 @@
+---
+/** FAQ accordion: native <details>/<summary> (keyboard + screen-reader friendly, works without JS). */
+interface Props { items: { q: string; a: string }[]; name: string }
+const { items, name } = Astro.props;
+---
+<div class="faq">
+  {items.map((it) => (
+    <details name={name} data-reveal>
+      <summary>{it.q}<span class="faq__icon" aria-hidden="true"></span></summary>
+      <div class="faq__a"><p set:html={it.a} /></div>
+    </details>
+  ))}
+</div>

@@ -1,0 +1,154 @@
+---
+/**
+ * Strategy templates carousel: scroll-snap track + prev/next buttons, each card with a small animated SVG.
+ * Illustrative template categories from the brand pack. Animations are CSS (transform/opacity, stroke-dash on SVG)
+ * and only run while the card is in view (.is-inview, set by initInView) and motion is allowed.
+ */
+const templates = [
+  { key: 'trend', name: 'Trend', line: 'Ride a sustained move while price stays on the right side of a moving average.', rules: ['Price above MA', 'Trail the stop'] },
+  { key: 'mean', name: 'Mean reversion', line: 'Look for stretched moves that drift back toward an average.', rules: ['Oversold trigger', 'Exit near the mean'] },
+  { key: 'grid', name: 'Grid', line: 'Place orders at set levels inside a range, buying lower and selling higher.', rules: ['Range bounds', 'Order spacing'] },
+  { key: 'dca', name: 'DCA', line: 'Dollar-cost averaging: buy a fixed amount on a fixed schedule.', rules: ['Fixed amount', 'Fixed interval'] },
+  { key: 'breakout', name: 'Breakout', line: 'Act when price leaves a range it has respected for a while.', rules: ['Range high/low', 'Volume check'] },
+];
+---
+<div class="tpl" data-carousel>
+  <div class="mb-5 flex items-end justify-between gap-4">
+    <div>
+      <h3 class="text-h3">Strategy templates</h3>
+      <p class="mt-1 text-sm text-silver-400">Starting points to adapt, test and paper trade. Examples, not recommendations.</p>
+    </div>
+    <div class="flex shrink-0 gap-2">
+      <button type="button" class="tpl__nav" data-prev aria-label="Previous template">
+        <svg viewBox="0 0 24 24" class="size-4" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="tpl__nav" data-next aria-label="Next template">
+        <svg viewBox="0 0 24 24" class="size-4" aria-hidden="true"><path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <ul class="tpl__track" data-track tabindex="0" aria-label="Strategy templates, scroll horizontally">
+    {templates.map((t) => (
+      <li class={`tpl__card card tpl--${t.key}`} data-inview>
+        <div class="tpl__art" aria-hidden="true">
+          {t.key === 'trend' && (
+            <svg viewBox="0 0 220 110">
+              <path class="draw" pathLength="1" d="M8,92 C40,88 52,70 78,72 S112,48 136,50 S178,22 212,16" stroke="#5cb6ff" />
+              <path class="draw draw--late" pathLength="1" d="M8,98 C50,94 80,82 110,72 S170,46 212,34" stroke="#f4c23d" />
+              <circle class="pulse" cx="212" cy="16" r="5" fill="#2dd4bf" />
+            </svg>
+          )}
+          {t.key === 'mean' && (
+            <svg viewBox="0 0 220 110">
+              <line x1="8" x2="212" y1="55" y2="55" stroke="#f4c23d" stroke-dasharray="4 5" stroke-width="1.5" />
+              <path class="draw" pathLength="1" d="M8,55 C24,20 40,20 56,55 S88,92 104,55 S136,24 152,55 S184,86 212,55" stroke="#5cb6ff" />
+              <circle class="bob" cx="56" cy="88" r="4.5" fill="#2dd4bf" />
+              <circle class="bob bob--2" cx="152" cy="85" r="4.5" fill="#2dd4bf" />
+            </svg>
+          )}
+          {t.key === 'grid' && (
+            <svg viewBox="0 0 220 110">
+              {[18, 38, 58, 78, 98].map((y) => <line x1="8" x2="212" y1={y} y2={y} stroke="rgb(129 140 248 / .35)" stroke-dasharray="3 4" />)}
+              <path class="draw" pathLength="1" d="M8,78 L40,38 L70,78 L100,58 L130,98 L160,38 L190,58 L212,18" stroke="#5cb6ff" />
+              {[[40, 38], [70, 78], [130, 98], [160, 38]].map(([x, y], i) => <circle class="pop" style={`--d:${0.4 + i * 0.25}s`} cx={x} cy={y} r="4.5" fill={y! > 60 ? '#2dd4bf' : '#f4c23d'} />)}
+            </svg>
+          )}
+          {t.key === 'dca' && (
+            <svg viewBox="0 0 220 110">
+              {[0, 1, 2, 3, 4, 5, 6].map((i) => <rect class="grow" style={`--d:${i * 0.12}s`} x={14 + i * 29} y="58" width="16" height="40" rx="4" fill={i % 2 ? '#2dd4bf' : 'rgb(45 212 191 / .55)'} />)}
+              <path class="draw draw--late" pathLength="1" d="M10,40 C50,30 70,52 110,38 S170,26 212,30" stroke="#5cb6ff" />
+            </svg>
+          )}
+          {t.key === 'breakout' && (
+            <svg viewBox="0 0 220 110">
+              <rect x="10" y="44" width="130" height="38" rx="6" fill="rgb(244 194 61 / .07)" stroke="rgb(244 194 61 / .5)" stroke-dasharray="4 4" />
+              <path class="draw" pathLength="1" d="M12,70 L30,52 L48,74 L66,50 L84,72 L102,54 L120,70 L140,48 L166,28 L190,20 L212,8" stroke="#5cb6ff" />
+              <circle class="pulse" cx="140" cy="48" r="5" fill="#2dd4bf" />
+            </svg>
+          )}
+        </div>
+        <h4 class="mt-4 font-display text-lg text-silver-50">{t.name}</h4>
+        <p class="mt-1.5 text-sm leading-relaxed text-silver-400">{t.line}</p>
+        <ul class="mt-4 flex flex-wrap gap-1.5">
+          {t.rules.map((r) => <li class="rounded-full bg-trade/10 px-2.5 py-1 text-[0.7rem] text-trade ring-1 ring-trade/25">{r}</li>)}
+        </ul>
+      </li>
+    ))}
+  </ul>
+  <div class="mt-4 flex justify-center gap-1.5" data-dots aria-hidden="true">
+    {templates.map((_, i) => <span class={`tpl__dot ${i === 0 ? 'is-on' : ''}`}></span>)}
+  </div>
+</div>
+
+<style>
+  .tpl__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(82%, 20rem);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    padding: 4px 2px 8px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .tpl__track::-webkit-scrollbar { display: none; }
+  @media (min-width: 1024px) { .tpl__track { grid-auto-columns: calc((100% - 3rem) / 3.4); } }
+  .tpl__card { scroll-snap-align: start; transition: transform .5s var(--ease-out-expo), border-color .3s; }
+  .tpl__card:hover { transform: translateY(-4px); border-color: rgb(45 212 191 / .35); }
+  .tpl__art { border-radius: 1rem; background: radial-gradient(120% 90% at 50% 100%, rgb(45 212 191 / .1), transparent 70%), rgb(5 7 13 / .6); padding: .75rem; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .05); }
+  .tpl__art svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .tpl__art :global(path) { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .tpl__nav { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; color: var(--color-silver-100); background: rgb(255 255 255 / .04); box-shadow: inset 0 0 0 1px rgb(212 216 222 / .22); transition: background .3s, transform .3s; }
+  .tpl__nav:hover { background: rgb(45 212 191 / .15); }
+  .tpl__nav:disabled { opacity: .35; }
+  .tpl__dot { width: .4rem; height: .4rem; border-radius: 999px; background: rgb(255 255 255 / .2); transition: transform .4s var(--ease-out-expo), background .3s; }
+  .tpl__dot.is-on { background: var(--color-trade); transform: scaleX(2.4); }
+
+  /* SVG animations (only when in view and motion allowed) */
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-motion) .tpl__card .draw { stroke-dashoffset: 1; }
+    :global(.js-motion) .tpl__card.is-inview .draw { animation: tpl-draw 1.6s var(--ease-out-expo) forwards; }
+    :global(.js-motion) .tpl__card.is-inview .draw--late { animation-delay: .5s; }
+    .tpl__card.is-inview .pulse { transform-box: fill-box; transform-origin: center; animation: tpl-pulse 1.8s ease-in-out infinite 1.2s; }
+    .tpl__card.is-inview .bob { transform-box: fill-box; animation: tpl-bob 2.4s ease-in-out infinite; }
+    .tpl__card.is-inview .bob--2 { animation-delay: .6s; }
+    :global(.js-motion) .tpl__card .pop, :global(.js-motion) .tpl__card .grow { opacity: 0; }
+    .tpl__card.is-inview .pop { transform-box: fill-box; transform-origin: center; animation: tpl-pop .5s var(--ease-out-expo) forwards; animation-delay: var(--d); }
+    .tpl__card.is-inview .grow { transform-box: fill-box; transform-origin: bottom; animation: tpl-grow .7s var(--ease-out-expo) forwards; animation-delay: var(--d); }
+  }
+  @keyframes tpl-draw { to { stroke-dashoffset: 0; } }
+  @keyframes tpl-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.7); opacity: .5; } }
+  @keyframes tpl-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-30px); } }
+  @keyframes tpl-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+  @keyframes tpl-grow { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-dots] span'));
+    const cards = Array.from(track.children) as HTMLElement[];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = () => (cards[1] ? cards[1].offsetLeft - cards[0]!.offsetLeft : track.clientWidth);
+    const go = (dir: number) => track.scrollBy({ left: dir * step(), behavior: reduce ? 'auto' : 'smooth' });
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+    const sync = () => {
+      const i = Math.round(track.scrollLeft / step());
+      dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    };
+    track.addEventListener('scroll', sync, { passive: true });
+    sync();
+  });
+</script>

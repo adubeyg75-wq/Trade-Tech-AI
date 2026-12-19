@@ -1,0 +1,51 @@
+---
+/**
+ * Contact block used on the home page (#contact) and on /contact: what happens next + the forms island.
+ * Steps describe the process only (no response-time promise until the client confirms one).
+ */
+import ContactForms from './ContactForms';
+import { SITE } from '../../lib/site';
+
+interface Props { sourcePage: string; eager?: boolean }
+const { sourcePage, eager = false } = Astro.props;
+const steps = [
+  { t: 'You tell us what you need', d: 'A demo of the trading tools, or a website, software or AI project.' },
+  { t: 'We reply by email', d: 'To agree a time for a demo, or to ask a few questions about the project.' },
+  { t: 'We talk it through', d: 'Demos use the simulated tools shown on this site. Nothing is traded.' },
+];
+---
+<div class="grid items-start gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-12">
+  <aside class="contact-aside" data-reveal>
+    <ol class="space-y-5">
+      {steps.map((s, i) => (
+        <li class="contact-step" data-inview style={`--i:${i}`}>
+          <span class="contact-step__n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h3 class="font-display text-base text-silver-50">{s.t}</h3>
+            <p class="mt-1 text-sm leading-relaxed text-silver-400">{s.d}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="mt-8 rounded-2xl border border-line p-5">
+      {/* TODO-CONFIRM: real contact email and any other channels (phone, WhatsApp, address). None invented. */}
+      <p class="text-sm text-silver-400">Prefer email? (placeholder address)</p>
+      <a href={`mailto:${SITE.contactEmail}`} class="link-sweep mt-1 inline-block font-display text-lg text-silver-50">{SITE.contactEmail}</a>
+    </div>
+  </aside>
+  <div data-reveal id="forms" class="scroll-mt-28">
+    {eager ? <ContactForms client:load sourcePage={sourcePage} /> : <ContactForms client:visible={{ rootMargin: '400px' }} sourcePage={sourcePage} />}
+  </div>
+</div>
+
+<style>
+  .contact-step { position: relative; display: flex; gap: 1rem; }
+  .contact-step__n { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 0.8rem; font-size: 0.8rem; color: var(--color-gold-300); box-shadow: inset 0 0 0 1px rgb(244 194 61 / 0.35); background: rgb(244 194 61 / 0.06); }
+  .contact-step:not(:last-child)::after { content: ''; position: absolute; left: 1.2rem; top: 2.7rem; bottom: -1.05rem; width: 1px; background: linear-gradient(var(--color-gold-400), transparent); transform-origin: top; transform: scaleY(1); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-motion) .contact-step:not(:last-child)::after { transform: scaleY(0); transition: transform 0.9s var(--ease-out-expo) calc(var(--i) * 0.2s + 0.3s); }
+    :global(.js-motion) .contact-step.is-inview::after { transform: scaleY(1); }
+    :global(.js-motion) .contact-step__n { transition: transform 0.6s var(--ease-out-expo) calc(var(--i) * 0.2s), box-shadow 0.4s; }
+    :global(.js-motion) .contact-step:not(.is-inview) .contact-step__n { transform: scale(0.6) rotate(-20deg); }
+  }
+</style>

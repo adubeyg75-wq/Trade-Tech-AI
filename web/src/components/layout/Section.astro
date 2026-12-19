@@ -1,0 +1,53 @@
+---
+/**
+ * Section wrapper: consistent vertical rhythm, anchor offset, heading block and an optional pillar accent.
+ * Usage: <Section id="trade" title="..." intro="..." accent="trade"> ...content... </Section>
+ */
+interface Props {
+  id: string;
+  title: string;
+  intro?: string;
+  accent?: 'trade' | 'tech' | 'ai' | 'gold' | 'data';
+  /** Small kicker shown before the title (sentence case, not an all-caps eyebrow). */
+  kicker?: string;
+  class?: string;
+}
+const { id, title, intro, accent = 'gold', kicker, class: cls = '' } = Astro.props;
+---
+<section id={id} class={`section section--${accent} relative scroll-mt-24 py-[var(--spacing-section)] ${cls}`} aria-labelledby={`${id}-title`}>
+  <div class="container-x">
+    <header class="max-w-[44rem]" data-reveal>
+      {kicker && (
+        <p class="section__kicker mb-4 flex items-center gap-2.5 text-sm font-medium">
+          <span class="section__dot" aria-hidden="true"></span>{kicker}
+        </p>
+      )}
+      <h2 id={`${id}-title`} class="text-h1">{title}</h2>
+      {intro && <p class="mt-5 text-lead text-silver-400">{intro}</p>}
+      <span class="section__rule" data-inview aria-hidden="true"></span>
+    </header>
+    <div class="mt-12">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .section { --accent: var(--color-gold-400); }
+  .section--trade { --accent: var(--color-trade); }
+  .section--tech { --accent: var(--color-tech); }
+  .section--ai { --accent: var(--color-ai-to); }
+  .section--data { --accent: var(--color-data-300); }
+  .section__kicker { color: var(--accent); }
+  .section__dot { width: 0.5rem; height: 0.5rem; border-radius: 2px; background: var(--accent); transform: rotate(45deg); box-shadow: 0 0 14px var(--accent); }
+  .section--ai .section__dot { background: var(--ai-gradient); }
+  .section + :global(.section) { border-top: 1px solid var(--color-line); }
+  /* M4 section-entry effect: an accent rule draws under the heading and the kicker dot spins in. */
+  .section__rule { display: block; width: 4.5rem; height: 2px; margin-top: 1.6rem; border-radius: 2px; background: linear-gradient(90deg, var(--accent), transparent); transform-origin: left; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-motion) .section__rule { transform: scaleX(0); transition: transform 1.1s var(--ease-out-expo) 0.25s; }
+    :global(.js-motion) .section__rule:global(.is-inview) { transform: scaleX(1); }
+    :global(.js-motion) .section__dot { transition: transform 0.8s var(--ease-out-expo) 0.15s; }
+    :global(.js-motion) header:not([data-revealed]) .section__dot { transform: rotate(-135deg) scale(0.3); }
+  }
+</style>

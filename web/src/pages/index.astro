@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Preloader from '../components/layout/Preloader.astro';
+import { withBase } from '../lib/site';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer.astro';
+import Section from '../components/layout/Section.astro';
+import Hero from '../components/hero/Hero.astro';
+import SignalFilm from '../components/film/SignalFilm.astro';
+import PillarCards from '../components/home/PillarCards.astro';
+import StatsBand from '../components/home/StatsBand.astro';
+import PillarsVenn from '../components/fit/PillarsVenn';
+import TrustStrip from '../components/fit/TrustStrip.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import DeeperLink from '../components/ui/DeeperLink.astro';
+---
+<BaseLayout preloader>
+  <Preloader />
+  <Navbar client:load path="/" />
+  <main id="main">
+    <Hero />
+    <SignalFilm />
+
+    <Section id="pillars" kicker="What we do" title="Three pillars. One system." intro="Each pillar has its own page with live demos. Start wherever your problem is.">
+      <PillarCards />
+    </Section>
+
+    <Section id="numbers" accent="data" kicker="At a glance" title="Built around control, not hype.">
+      <StatsBand />
+    </Section>
+
+    <Section id="how-it-works" accent="data" kicker="How it fits" title="Trade, Tech and AI work best together." intro="Trade brings the market use case, Tech the software layer, AI the intelligence and automation layer. Pick a pillar or an overlap.">
+      <div data-reveal><PillarsVenn client:visible={{ rootMargin: '300px' }} /></div>
+      <div class="mt-12" data-reveal><TrustStrip /></div>
+      <DeeperLink href={withBase('/about/')}>Read the principles behind it</DeeperLink>
+    </Section>
+  </main>
+  <CtaBand title="See the engine working on your idea." />
+  <Footer />
+</BaseLayout>

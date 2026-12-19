@@ -1,0 +1,40 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Section from '../components/layout/Section.astro';
+import StrategyBuilder from '../components/trade/StrategyBuilder';
+import BacktestSimulator from '../components/trade/BacktestSimulator';
+import RiskPanel from '../components/trade/RiskPanel';
+import TemplatesCarousel from '../components/trade/TemplatesCarousel.astro';
+import Pipeline from '../components/trade/Pipeline.astro';
+import Faq from '../components/ui/Faq.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+const faq = [
+  { q: 'Do I need to know how to code?', a: 'No. You describe a strategy in plain words or pick a template, and it becomes a set of readable rules you can edit.' },
+  { q: 'Is the data on this page real?', a: 'No. Every chart and figure here is simulated for illustration. Trading involves risk of loss.' },
+  { q: 'Can a strategy go live straight away?', a: 'No. The path is always rules, backtest, paper trading, then a separate decision to go live with limits in place.' },
+  { q: 'What stops a strategy that goes wrong?', a: 'Daily loss caps, position limits and a kill switch that stops all activity with one action.' },
+];
+---
+<PageLayout title="Trade" description="Rules-based strategies, backtests on simulated data, risk limits and a kill switch.">
+  <PageHero accent="trade" kicker="Trade" title="Rules you can read, test and stop." intro="Turn a trading idea into clear rules, test it on simulated prices, and set every limit before anything runs." />
+  <Section id="build" accent="trade" kicker="Step 1" title="Describe it, get rules." intro="Type or pick a strategy. Reorder and switch blocks.">
+    <div data-reveal><StrategyBuilder client:visible={{ rootMargin: '300px' }} /></div>
+  </Section>
+  <Section id="backtest" accent="trade" kicker="Step 2" title="Backtest it on simulated prices." intro="Move the sliders and watch the curve redraw. The defaults show a losing run on purpose: testing is how you find that out cheaply.">
+    <div data-reveal><BacktestSimulator client:visible={{ rootMargin: '300px' }} /></div>
+  </Section>
+  <Section id="risk-controls" accent="trade" kicker="Step 3" title="Set limits before anything runs." intro="Turn the dials. Try the kill switch.">
+    <div data-reveal><RiskPanel client:visible={{ rootMargin: '300px' }} /></div>
+  </Section>
+  <Section id="templates" accent="trade" kicker="Templates" title="Start from a proven shape.">
+    <div data-reveal><TemplatesCarousel /></div>
+  </Section>
+  <Section id="pipeline" accent="trade" kicker="The path" title="From idea to live, one gate at a time.">
+    <Pipeline />
+  </Section>
+  <Section id="faq" accent="trade" kicker="FAQ" title="Questions about Trade">
+    <Faq items={faq} name="trade-faq" />
+  </Section>
+  <CtaBand interest="trade" title="Want a walkthrough of the trading tools?" />
+</PageLayout>

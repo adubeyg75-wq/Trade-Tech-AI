@@ -1,0 +1,96 @@
+---
+/**
+ * Tech services grid. Each card has a hand-drawn line icon (pathLength=1) that redraws, and a detail list
+ * that slides up, on hover / keyboard focus (desktop). On touch screens the details are always shown.
+ * Service list from the brand overview; inclusions are examples (TODO-CONFIRM scope per project).
+ */
+const services = [
+  { k: 'web', t: 'Marketing websites', d: 'Fast, animated sites that explain what you do and turn visits into conversations.', inc: ['Design system', 'Content & SEO basics', 'Forms & analytics'] },
+  { k: 'app', t: 'Web apps & dashboards', d: 'Portals and dashboards that put your data and daily work in one place.', inc: ['User accounts', 'Charts & tables', 'Admin tools'] },
+  { k: 'bot', t: 'Trading software & bots', d: 'Rules-based tools with backtests, paper mode and risk controls built in.', inc: ['Strategy engine', 'Backtest views', 'Kill switch & limits'] },
+  { k: 'chat', t: 'AI chatbots & agents', d: 'Assistants that answer questions and draft work, with people approving what matters.', inc: ['Guided replies', 'Human hand-off', 'Activity logs'] },
+  { k: 'flow', t: 'Workflow automation', d: 'Connect a trigger to checks, an AI step, an action and a record.', inc: ['Triggers & filters', 'Approvals', 'Alerts'] },
+  { k: 'api', t: 'API integrations', d: 'Join the tools you already use so data moves without copy and paste.', inc: ['REST & webhooks', 'Payments', 'CRM & sheets'] },
+];
+---
+<ul class="svc grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {services.map((s, i) => (
+    <li class="svc__card card" tabindex="0" data-reveal data-tilt data-tilt-max="5">
+      <span class="svc__glow" aria-hidden="true"></span>
+      <div class="svc__icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48">
+          {s.k === 'web' && (<>
+            <rect class="ln" pathLength="1" x="5" y="9" width="38" height="30" rx="4" />
+            <path class="ln ln--2" pathLength="1" d="M5 17h38" />
+            <path class="ln ln--3" pathLength="1" d="M12 25h14M12 31h9" />
+            <circle class="dot" cx="35" cy="28" r="4" />
+          </>)}
+          {s.k === 'app' && (<>
+            <rect class="ln" pathLength="1" x="5" y="7" width="38" height="34" rx="4" />
+            <path class="ln ln--2" pathLength="1" d="M17 7v34" />
+            <path class="ln ln--3" pathLength="1" d="M22 33l5-7 5 4 6-9" />
+            <circle class="dot" cx="38" cy="21" r="2.5" />
+          </>)}
+          {s.k === 'bot' && (<>
+            <path class="ln" pathLength="1" d="M6 38V10M6 38h36" />
+            <path class="ln ln--2" pathLength="1" d="M13 22v10M21 16v12M29 20v8M37 12v12" />
+            <path class="ln ln--3" pathLength="1" d="M11 30l9-10 8 5 11-12" />
+            <circle class="dot" cx="39" cy="13" r="2.5" />
+          </>)}
+          {s.k === 'chat' && (<>
+            <path class="ln" pathLength="1" d="M8 10h32a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H22l-9 7v-7H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" />
+            <circle class="dot d1" cx="16" cy="21.5" r="2.2" /><circle class="dot d2" cx="24" cy="21.5" r="2.2" /><circle class="dot d3" cx="32" cy="21.5" r="2.2" />
+          </>)}
+          {s.k === 'flow' && (<>
+            <rect class="ln" pathLength="1" x="4" y="18" width="11" height="11" rx="3" />
+            <rect class="ln ln--2" pathLength="1" x="19" y="18" width="11" height="11" rx="3" />
+            <rect class="ln ln--3" pathLength="1" x="34" y="18" width="10" height="11" rx="3" />
+            <circle class="dot travel" cx="9.5" cy="23.5" r="2.2" />
+          </>)}
+          {s.k === 'api' && (<>
+            <path class="ln" pathLength="1" d="M17 16l-9 8 9 8M31 16l9 8-9 8" />
+            <path class="ln ln--2" pathLength="1" d="M27 11l-6 26" />
+            <circle class="dot" cx="24" cy="24" r="0" />
+          </>)}
+        </svg>
+      </div>
+      <h3 class="mt-5 font-display text-lg text-silver-50">{s.t}</h3>
+      <p class="mt-2 text-sm leading-relaxed text-silver-400">{s.d}</p>
+      <ul class="svc__inc" aria-label={`Typical parts of ${s.t}`}>
+        {s.inc.map((x) => <li>{x}</li>)}
+      </ul>
+      <span class="num svc__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .svc__card { position: relative; overflow: hidden; transition: border-color .4s, transform .5s var(--ease-out-expo); outline-offset: 4px; }
+  .svc__card:hover, .svc__card:focus-visible, .svc__card:focus-within { border-color: rgb(129 140 248 / .45); }
+  .svc__glow { position: absolute; inset: -40% -40% auto auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(129 140 248 / .28), transparent 65%); opacity: 0; transform: scale(.6); transition: opacity .6s, transform .8s var(--ease-out-expo); pointer-events: none; }
+  .svc__card:hover .svc__glow, .svc__card:focus-visible .svc__glow { opacity: 1; transform: scale(1); }
+  .svc__icon { width: 3.5rem; height: 3.5rem; border-radius: 1rem; display: grid; place-items: center; background: rgb(129 140 248 / .1); box-shadow: inset 0 0 0 1px rgb(129 140 248 / .3); color: var(--color-tech); }
+  .svc__icon svg { width: 2.25rem; height: 2.25rem; overflow: visible; }
+  .ln { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .dot { fill: var(--color-gold-400); }
+  .svc__n { position: absolute; top: 1.25rem; right: 1.4rem; font-size: .75rem; color: rgb(154 161 171 / .6); }
+  .svc__inc { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .svc__inc li { font-size: .72rem; padding: .3rem .65rem; border-radius: 99px; color: var(--color-silver-100); background: rgb(129 140 248 / .12); box-shadow: inset 0 0 0 1px rgb(129 140 248 / .28); }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .svc__inc li { opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .5s var(--ease-out-expo); }
+    .svc__card:hover .svc__inc li, .svc__card:focus-visible .svc__inc li { opacity: 1; transform: none; }
+    .svc__card:hover .svc__inc li:nth-child(2), .svc__card:focus-visible .svc__inc li:nth-child(2) { transition-delay: .06s; }
+    .svc__card:hover .svc__inc li:nth-child(3), .svc__card:focus-visible .svc__inc li:nth-child(3) { transition-delay: .12s; }
+    .svc__card:hover .ln, .svc__card:focus-visible .ln { animation: svc-draw .9s var(--ease-out-expo) both; }
+    .svc__card:hover .ln--2, .svc__card:focus-visible .ln--2 { animation-delay: .12s; }
+    .svc__card:hover .ln--3, .svc__card:focus-visible .ln--3 { animation-delay: .24s; }
+    .svc__card:hover .dot, .svc__card:focus-visible .dot { transform-box: fill-box; transform-origin: center; animation: svc-pop 1.2s ease-in-out infinite .4s; }
+    .svc__card:hover .d2 { animation-delay: .55s; }
+    .svc__card:hover .d3 { animation-delay: .7s; }
+    .svc__card:hover .travel, .svc__card:focus-visible .travel { animation: svc-travel 1.6s var(--ease-in-out-circ) infinite; }
+  }
+  @keyframes svc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes svc-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.5); } }
+  @keyframes svc-travel { 0% { transform: translateX(0); } 50% { transform: translateX(15px); } 100% { transform: translateX(30px); } }
+</style>

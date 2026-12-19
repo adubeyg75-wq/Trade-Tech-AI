@@ -1,0 +1,15 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import { LEGAL_DRAFT_DATE } from '../lib/site';
+// TODO-CONFIRM: DRAFT text, needs review by a qualified lawyer before launch.
+---
+<PageLayout title="Terms" description="The rules for using this website." noindex>
+  <PageHero kicker="Terms" title="Terms" intro="The rules for using this website." />
+  <div class="container-x max-w-3xl space-y-10 py-16">
+    <p class="rounded-xl border border-gold-400/30 bg-gold-400/5 p-4 text-sm text-gold-300">Draft for review, {LEGAL_DRAFT_DATE}. Not final legal text.</p>
+    <section id="use" class="scroll-mt-28"><h2 class="text-h3">Using this site</h2><p class="mt-3 text-silver-400">This website is a preview. Demos are simulated and provided as they are.</p></section>
+    <section id="ip" class="scroll-mt-28"><h2 class="text-h3">Content</h2><p class="mt-3 text-silver-400">The design, text and code on this site belong to Trade Tech AI unless stated otherwise.</p></section>
+    <section id="liability" class="scroll-mt-28"><h2 class="text-h3">Liability</h2><p class="mt-3 text-silver-400">Trade Tech AI is not liable for decisions made using the simulated demos on this site.</p></section>
+  </div>
+</PageLayout>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Trade Tech AI favicon: the client logo (unchanged shapes) centred on a navy tile. -->
+  <defs>
+    <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#d4d8de"/><stop offset="0.55" stop-color="#9aa1ab"/><stop offset="1" stop-color="#eef0f3"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0a6"/><stop offset="0.45" stop-color="#f4c23d"/><stop offset="1" stop-color="#c3850f"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#1663d6"/><stop offset="1" stop-color="#5cb6ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0b1220"/>
+  <svg x="3" y="14" width="58" height="36" viewBox="280 50 680 290" preserveAspectRatio="xMidYMid meet">
+    <polygon points="332,115 655,115 620,172 312,172" fill="url(#silver)"/>
+    <polygon points="440,172 518,172 472,300 394,300" fill="url(#silver)"/>
+    <path d="M288,331 C520,306 772,226 902,94 L921,104 C786,246 545,322 288,331 Z" fill="url(#gold)"/>
+    <polygon points="950,58 892,76 928,112" fill="url(#gold)"/>
+    <polygon points="668,115 732,115 882,325 810,325 698,182 612,325 540,325" fill="url(#gold)"/>
+    <rect x="660" y="305" width="16" height="20" fill="url(#blue)"/>
+    <rect x="684" y="289" width="16" height="36" fill="url(#blue)"/>
+    <rect x="708" y="271" width="16" height="54" fill="url(#blue)"/>
+    <rect x="732" y="253" width="16" height="72" fill="url(#blue)"/>
+  </svg>
+</svg>

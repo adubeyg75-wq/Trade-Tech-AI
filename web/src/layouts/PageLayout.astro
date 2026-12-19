@@ -1,0 +1,18 @@
+---
+/** Layout for every page except home: navbar (page links), main landmark, footer. No preloader. */
+import BaseLayout from './BaseLayout.astro';
+import Navbar from '../components/layout/Navbar';
+import Footer from '../components/layout/Footer.astro';
+import { SITE } from '../lib/site';
+
+interface Props { title: string; description?: string; noindex?: boolean }
+const { title, description, noindex } = Astro.props;
+const path = Astro.url.pathname.replace(/index\.html$/, '');
+---
+<BaseLayout title={`${title} | ${SITE.name}`} description={description} noindex={noindex}>
+  <Navbar client:load path={path} />
+  <main id="main">
+    <slot />
+  </main>
+  <Footer />
+</BaseLayout>

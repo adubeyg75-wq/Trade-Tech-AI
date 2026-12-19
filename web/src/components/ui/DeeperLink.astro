@@ -1,0 +1,26 @@
+---
+/** "Go deeper" link at the end of a home section: arrow nudges on hover, underline sweeps (transform only). */
+interface Props { href: string; tone?: 'trade' | 'tech' | 'ai' | 'gold' }
+const { href, tone = 'gold' } = Astro.props;
+---
+<p class="mt-12" data-reveal>
+  <a href={href} class={`deeper deeper--${tone} group`}>
+    <span class="link-sweep"><slot /></span>
+    <span class="deeper__arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </span>
+  </a>
+</p>
+
+<style>
+  .deeper { display: inline-flex; align-items: center; gap: 0.75rem; font-weight: 600; color: var(--color-silver-100); }
+  .deeper__arrow { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(212 216 222 / 0.25); transition: transform 0.45s var(--ease-out-expo), box-shadow 0.3s, background-color 0.3s; }
+  .deeper__arrow svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.45s var(--ease-out-expo); }
+  .deeper:hover .deeper__arrow, .deeper:focus-visible .deeper__arrow { transform: translate3d(4px, 0, 0); }
+  .deeper:hover .deeper__arrow svg { transform: translate3d(2px, 0, 0); }
+  .deeper--trade .deeper__arrow { color: var(--color-trade); }
+  .deeper--tech .deeper__arrow { color: var(--color-tech); }
+  .deeper--ai .deeper__arrow { color: var(--color-ai-to); }
+  .deeper--gold .deeper__arrow { color: var(--color-gold-400); }
+  .deeper:hover .deeper__arrow { background: rgb(255 255 255 / 0.05); box-shadow: inset 0 0 0 1px currentColor; }
+</style>

@@ -1,0 +1,75 @@
+---
+import Logo from '../brand/Logo';
+import { CTA, LEGAL_LINKS, NAV_LINKS, PILLARS, RISK_STATEMENT, SITE, navHref, withBase } from '../../lib/site';
+const year = new Date().getFullYear();
+const path = Astro.url.pathname;
+const base = import.meta.env.BASE_URL;
+const isHome = path === '/' || path === base || path === `${base}index.html`;
+---
+<footer class="relative overflow-hidden border-t border-line bg-navy-950">
+  <div class="footer__glow pointer-events-none absolute inset-x-0 top-0 h-px" aria-hidden="true"></div>
+  <div class="container-x py-16 lg:py-20">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.3fr_0.7fr_0.7fr_0.9fr] lg:gap-12">
+      <div class="col-span-2 max-w-sm lg:col-span-1">
+        <a href={isHome ? '#top' : withBase('/')} class="group inline-flex items-center gap-3" aria-label={isHome ? 'Trade Tech AI, back to top' : 'Trade Tech AI home'}>
+          <Logo idPrefix="foot" className="h-10 w-auto" title={null} />
+          <span class="font-display text-lg font-semibold text-silver-50">Trade Tech <span class="ink-gold">AI</span></span>
+        </a>
+        <p class="mt-5 text-sm leading-relaxed text-silver-400">
+          Rules over emotion. Show the numbers. Build to last.
+        </p>
+        <a href={navHref(CTA, isHome)} class="btn btn-primary btn-sm mt-6" data-magnetic>{CTA.label}</a>
+      </div>
+
+      <nav aria-label="Pillars">
+        <h3 class="font-sans text-sm font-semibold text-silver-100">Pillars</h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {PILLARS.map((p) => (
+            <li><a href={withBase(p.page)} class={`footer-link link-sweep footer-link--${p.key}`}>{p.name}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav aria-label="Site">
+        <h3 class="font-sans text-sm font-semibold text-silver-100">Company</h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {NAV_LINKS.filter((l) => !['#trade', '#tech', '#ai'].includes(l.href)).map((l) => (
+            <li><a href={navHref(l, isHome)} class="footer-link link-sweep">{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav aria-label="Legal">
+        <h3 class="font-sans text-sm font-semibold text-silver-100">Legal <span class="font-normal text-mist">(draft)</span></h3>
+        {/* TODO-CONFIRM: legal pages are drafts pending legal review. */}
+        <ul class="mt-4 space-y-2.5 text-sm">
+          {LEGAL_LINKS.map((l) => (
+            <li><a href={withBase(l.href)} class="footer-link link-sweep">{l.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
+    <section id="risk" class="mt-14 scroll-mt-28 rounded-[var(--radius-card)] border border-line bg-abyss/60 p-6 sm:p-8" aria-labelledby="risk-title">
+      <h3 id="risk-title" class="font-sans text-sm font-semibold text-gold-300">Risk statement</h3>
+      {/* TODO-CONFIRM: DRAFT risk wording, needs legal review (SEBI rules to check). */}
+      <div class="mt-3 space-y-3 text-[0.8rem] leading-relaxed text-silver-400">
+        {RISK_STATEMENT.map((para, i) => <p class={i === 0 ? 'text-silver-200' : ''}>{para}</p>)}
+      </div>
+    </section>
+
+    <div class="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs text-mist sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {SITE.legalName}. All content is a placeholder pending client confirmation.</p>
+      <p>Website preview · <a href={withBase('/risk-disclosure/')} class="footer-link link-sweep">legal drafts pending review</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer__glow { background: linear-gradient(90deg, transparent, rgb(244 194 61 / 0.6), rgb(92 182 255 / 0.5), transparent); }
+  .footer-link { color: var(--color-silver-400); transition: color 0.2s; }
+  .footer-link:hover { color: var(--color-silver-50); }
+  .footer-link--trade:hover { color: var(--color-trade); }
+  .footer-link--tech:hover { color: var(--color-tech); }
+  .footer-link--ai:hover { color: var(--color-ai-to); }
+</style>

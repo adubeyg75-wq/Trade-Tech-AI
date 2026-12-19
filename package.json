@@ -1,0 +1,28 @@
+{
+  "name": "tradetechai",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Trade Tech AI marketing website (web) and API (api) monorepo",
+  "workspaces": [
+    "web",
+    "api"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n web,api -c yellow,cyan \"npm:dev -w web\" \"npm:dev -w api\"",
+    "build": "npm run build -w api && npm run build -w web",
+    "preview": "npm run preview -w web",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "lint": "npm run typecheck",
+    "screenshots": "node scripts/screenshots.mjs",
+    "test": "npm run test -w api && npm run test -w web"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "concurrently": "^10.1.0",
+    "drizzle-kit": "^0.31.11",
+    "vitest": "^5.1.2"
+  }
+}

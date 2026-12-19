@@ -1,0 +1,41 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Section from '../components/layout/Section.astro';
+import CapabilityCards from '../components/ai/CapabilityCards.astro';
+import WorkflowBuilder from '../components/ai/WorkflowBuilder';
+import CopilotChat from '../components/ai/CopilotChat';
+import Faq from '../components/ui/Faq.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+const guard = [
+  { t: 'People approve', d: 'Any action that matters waits for a person to approve, reject or stop it.' },
+  { t: 'Everything is logged', d: 'Each step an agent takes is written to an audit trail you can read.' },
+  { t: 'Explains, never promises', d: 'The copilot explains what happened. It does not predict profits or give advice.' },
+];
+const faq = [
+  { q: 'Is a real AI model running on this page?', a: 'No. The demos are scripted so they work offline and cost nothing.' },
+  { q: 'Can AI place trades on its own?', a: 'Not in our designs. A person approves any action that needs it, and risk limits always apply.' },
+  { q: 'What business tasks fit best?', a: 'Repetitive ones: summarising, drafting replies, sorting leads and moving data between tools.' },
+];
+---
+<PageLayout title="AI" description="Copilots, agents, chatbots and automated workflows with people in charge.">
+  <PageHero accent="ai" kicker="AI" title="AI that does the busywork, with people in charge." intro="Copilots, agents and automated workflows for trading and business operations. The demos are scripted: no AI model is called." />
+  <Section id="capabilities" accent="ai" kicker="Capabilities" title="Where AI helps.">
+    <CapabilityCards />
+  </Section>
+  <Section id="workflow" accent="ai" kicker="Try it" title="Build a workflow, then run it." intro="Add a human approval step and see the run pause for you.">
+    <div data-reveal><WorkflowBuilder client:visible={{ rootMargin: '300px' }} /></div>
+  </Section>
+  <Section id="copilot" accent="ai" kicker="Copilot" title="A copilot that explains, not one that decides." intro="Pick a question and watch it answer.">
+    <div data-reveal><CopilotChat client:visible={{ rootMargin: '300px' }} /></div>
+  </Section>
+  <Section id="guardrails" accent="ai" kicker="Guardrails" title="Rules the AI never breaks.">
+    <div class="grid gap-5 md:grid-cols-3">
+      {guard.map((g) => (<div class="card" data-reveal><h3 class="text-h3">{g.t}</h3><p class="mt-3 text-sm text-silver-400">{g.d}</p></div>))}
+    </div>
+  </Section>
+  <Section id="faq" accent="ai" kicker="FAQ" title="Questions about AI">
+    <Faq items={faq} name="ai-faq" />
+  </Section>
+  <CtaBand interest="ai" title="Got a task AI should take off your plate?" />
+</PageLayout>

@@ -1,0 +1,111 @@
+---
+/**
+ * Principles cards with animated illustrations (no statistics, descriptive visuals only):
+ *  - Rules over emotion: a jagged "emotion" line gives way to a calm stepped "rules" line + rules ticking on.
+ *  - Show the numbers: digit reels roll and land on a placeholder "xx.x" with a "Simulated" stamp (labelling, not a stat).
+ *  - Build to last: blocks stack into a structure while a version tag counts v1.0 → v2.0.
+ * CSS animations, gated on .is-inview (initInView) and prefers-reduced-motion.
+ */
+---
+<ul class="grid gap-4 md:grid-cols-3">
+  <li class="pr card" data-reveal data-inview>
+    <div class="pr__art" aria-hidden="true">
+      <svg viewBox="0 0 240 110">
+        <path class="pr-emo" d="M6,60 L22,30 L34,82 L48,20 L60,90 L74,36 L88,74 L100,44 L114,64" />
+        <path class="pr-rules" pathLength="1" d="M116,64 H140 V50 H166 V38 H192 V28 H234" />
+        <circle class="pr-dot" cx="234" cy="28" r="4.5" />
+      </svg>
+      <ul class="pr-checks">
+        <li style="--d:.9s">Entry rule</li><li style="--d:1.2s">Risk rule</li><li style="--d:1.5s">Exit rule</li>
+      </ul>
+    </div>
+    <h3 class="mt-5 text-h3">Rules over emotion</h3>
+    <p class="mt-2 text-sm leading-relaxed text-silver-400">Strategies follow defined conditions and the risk settings you choose, not impulse. Automation stays inside the boundaries you set.</p>
+  </li>
+
+  <li class="pr card" data-reveal data-inview>
+    <div class="pr__art pr__art--num" aria-hidden="true">
+      <div class="pr-roll num">
+        <span class="col"><span>0</span><span>4</span><span>7</span><span>2</span><span>9</span><span>x</span></span>
+        <span class="col c2"><span>0</span><span>8</span><span>3</span><span>6</span><span>2</span><span>x</span></span>
+        <span class="sep">.</span>
+        <span class="col c3"><span>0</span><span>5</span><span>1</span><span>9</span><span>4</span><span>x</span></span>
+      </div>
+      <span class="pr-stamp">Simulated</span>
+      <span class="pr-caption">Every sample number carries its label</span>
+    </div>
+    <h3 class="mt-5 text-h3">Show the numbers</h3>
+    <p class="mt-2 text-sm leading-relaxed text-silver-400">Information is presented clearly. Simulated and sample values are always labelled, and never passed off as real results.</p>
+  </li>
+
+  <li class="pr card" data-reveal data-inview>
+    <div class="pr__art pr__art--stack" aria-hidden="true">
+      <div class="pr-stack">
+        <span class="blk" style="--d:.1s;--w:92%">Foundation</span>
+        <span class="blk" style="--d:.35s;--w:78%">Data &amp; APIs</span>
+        <span class="blk" style="--d:.6s;--w:64%">Features</span>
+        <span class="blk blk--top" style="--d:.85s;--w:50%">Polish</span>
+      </div>
+      <span class="pr-ver num"><span class="v">v1.0</span><span class="v">v1.1</span><span class="v">v1.2</span><span class="v">v2.0</span></span>
+    </div>
+    <h3 class="mt-5 text-h3">Build to last</h3>
+    <p class="mt-2 text-sm leading-relaxed text-silver-400">Software designed around real requirements, easy to maintain, and ready to improve over time rather than only to look good on day one.</p>
+  </li>
+</ul>
+
+<style>
+  .pr__art { position: relative; height: 9.5rem; border-radius: 1rem; background: radial-gradient(120% 100% at 50% 100%, rgb(244 194 61 / .08), transparent 70%), rgb(5 7 13 / .6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .05); padding: .9rem; overflow: hidden; }
+  .pr__art svg { width: 100%; height: 5.6rem; overflow: visible; }
+  .pr-emo { fill: none; stroke: #f0647a; stroke-width: 2.2; stroke-linejoin: round; opacity: .35; }
+  .pr-rules { fill: none; stroke: var(--color-trade); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+  .pr-dot { fill: var(--color-gold-400); }
+  .pr-checks { display: flex; gap: .4rem; margin-top: .3rem; }
+  .pr-checks li { font-size: .66rem; padding: .2rem .5rem; border-radius: 99px; color: var(--color-trade); background: rgb(45 212 191 / .1); box-shadow: inset 0 0 0 1px rgb(45 212 191 / .3); }
+
+  .pr__art--num { display: grid; place-items: center; align-content: center; gap: .5rem; }
+  .pr-roll { display: flex; align-items: flex-start; height: 2.6rem; overflow: hidden; font-size: 2.2rem; line-height: 2.6rem; color: var(--color-silver-50); font-weight: 600; }
+  .pr-roll .col { display: flex; flex-direction: column; transform: translateY(-13rem); }
+  .pr-roll .sep { color: var(--color-mist); }
+  .pr-stamp { font-size: .72rem; font-weight: 700; color: var(--color-data-300); padding: .25rem .7rem; border-radius: 99px; background: rgb(22 99 214 / .18); box-shadow: inset 0 0 0 1.5px rgb(92 182 255 / .55); transform: rotate(-4deg); }
+  .pr-caption { font-size: .66rem; color: var(--color-mist); }
+
+  .pr__art--stack { display: flex; align-items: flex-end; justify-content: space-between; }
+  .pr-stack { display: flex; flex-direction: column-reverse; align-items: center; gap: .3rem; width: 70%; }
+  .blk { width: var(--w); text-align: center; font-size: .66rem; font-weight: 600; padding: .3rem 0; border-radius: .45rem; color: var(--color-silver-50); background: linear-gradient(90deg, rgb(129 140 248 / .35), rgb(45 212 191 / .35)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+  .blk--top { background: var(--gold-gradient); color: #1a1204; }
+  .pr-ver { position: relative; height: 1.4rem; width: 3rem; overflow: hidden; font-size: .8rem; color: var(--color-gold-300); }
+  .pr-ver .v { position: absolute; inset: 0; opacity: 0; }
+  .pr-ver .v:last-child { opacity: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js-motion) .pr .pr-rules { stroke-dashoffset: 1; }
+    .pr.is-inview .pr-emo { animation: pr-emo 1.2s ease-out both; }
+    .pr.is-inview .pr-rules { animation: pr-draw 1.2s var(--ease-out-expo) .6s forwards; }
+    :global(.js-motion) .pr .pr-checks li, :global(.js-motion) .pr .blk { opacity: 0; }
+    .pr.is-inview .pr-checks li { animation: pr-pop .5s var(--ease-out-expo) forwards; animation-delay: var(--d); }
+    .pr.is-inview .pr-dot { transform-box: fill-box; transform-origin: center; animation: pr-pulse 1.6s ease-in-out infinite 1.6s; }
+    :global(.js-motion) .pr .pr-roll .col { transform: translateY(0); }
+    .pr.is-inview .pr-roll .col { animation: pr-roll 1.4s var(--ease-out-expo) forwards; }
+    .pr.is-inview .pr-roll .c2 { animation-duration: 1.7s; }
+    .pr.is-inview .pr-roll .c3 { animation-duration: 2s; }
+    :global(.js-motion) .pr .pr-stamp { opacity: 0; }
+    .pr.is-inview .pr-stamp { animation: pr-stamp .5s cubic-bezier(.3,1.6,.5,1) 1.3s forwards; }
+    .pr.is-inview .blk { animation: pr-drop .6s cubic-bezier(.3,1.4,.5,1) forwards; animation-delay: var(--d); }
+    .pr.is-inview .pr-ver .v { animation: pr-ver 1.6s steps(1) forwards; }
+    .pr.is-inview .pr-ver .v:nth-child(1) { animation-name: pr-v1; }
+    .pr.is-inview .pr-ver .v:nth-child(2) { animation-name: pr-v2; }
+    .pr.is-inview .pr-ver .v:nth-child(3) { animation-name: pr-v3; }
+    .pr.is-inview .pr-ver .v:nth-child(4) { animation-name: pr-v4; }
+  }
+  @keyframes pr-emo { from { opacity: 0; } 40% { opacity: .8; } to { opacity: .35; } }
+  @keyframes pr-draw { to { stroke-dashoffset: 0; } }
+  @keyframes pr-pop { from { opacity: 0; transform: translateY(6px) scale(.9); } to { opacity: 1; transform: none; } }
+  @keyframes pr-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.6); } }
+  @keyframes pr-roll { to { transform: translateY(-13rem); } }
+  @keyframes pr-stamp { from { opacity: 0; transform: rotate(-4deg) scale(1.8); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+  @keyframes pr-drop { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
+  @keyframes pr-v1 { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+  @keyframes pr-v2 { 0% { opacity: 0; } 25% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  @keyframes pr-v3 { 0%, 25% { opacity: 0; } 50% { opacity: 1; } 75%, 100% { opacity: 0; } }
+  @keyframes pr-v4 { 0%, 50% { opacity: 0; } 75%, 100% { opacity: 1; } }
+</style>

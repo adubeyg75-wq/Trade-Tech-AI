@@ -1,0 +1,37 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Section from '../components/layout/Section.astro';
+import Faq from '../components/ui/Faq.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import { withBase } from '../lib/site';
+// TODO-CONFIRM: plan names and entitlements are mockup placeholders; no prices until the client confirms.
+const plans = [
+  { name: 'Starter', line: 'For getting started with rules-based strategies.', f: ['Strategy builder', 'Backtests on simulated data', 'Paper trading', 'Core risk limits'] },
+  { name: 'Pro', line: 'For active strategy building, testing and monitoring.', f: ['Everything in Starter', 'More strategies at once', 'Trading copilot', 'Alerts and reports'], hot: true },
+  { name: 'Enterprise', line: 'For teams and businesses with custom needs.', f: ['Everything in Pro', 'Team accounts', 'Custom integrations', 'Dedicated support'] },
+];
+const faq = [
+  { q: 'When will prices be published?', a: 'Plans are being finalised. Contact us and we will share details as soon as they are set.' },
+  { q: 'Are Tech and AI projects on a plan?', a: 'No. Websites, software and AI work are quoted per project.' },
+];
+---
+<PageLayout title="Pricing" description="Platform plans and project quotes.">
+  <PageHero kicker="Pricing" title="Plans for the platform. Quotes for projects." intro="Platform plans are being finalised. Technology and AI services are quoted per project." />
+  <Section id="plans" kicker="Plans" title="Pick a starting point.">
+    <div class="grid gap-5 md:grid-cols-3">
+      {plans.map((p) => (
+        <div class={`card flex flex-col ${p.hot ? 'ring-1 ring-gold-400/40' : ''}`} data-reveal>
+          {p.hot && <p class="mb-3 self-start rounded-full bg-gold-400/10 px-3 py-1 text-xs text-gold-300">Most chosen (sample)</p>}
+          <h3 class="text-h3">{p.name}</h3>
+          <p class="mt-2 text-sm text-silver-400">{p.line}</p>
+          <ul class="mt-6 space-y-2 text-sm text-silver-200">{p.f.map((x) => <li class="flex gap-2"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-gold-400" aria-hidden="true"></span>{x}</li>)}</ul>
+          <p class="mt-8 font-display text-xl text-silver-50">Pricing coming soon</p>
+          <a href={withBase('/contact/')} class={`btn ${p.hot ? 'btn-primary' : 'btn-ghost'} btn-sm mt-6 self-start`}>Contact us</a>
+        </div>
+      ))}
+    </div>
+  </Section>
+  <Section id="faq" kicker="FAQ" title="Pricing questions"><Faq items={faq} name="pricing-faq" /></Section>
+  <CtaBand />
+</PageLayout>

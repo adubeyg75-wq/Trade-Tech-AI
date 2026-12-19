@@ -1,0 +1,37 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Section from '../components/layout/Section.astro';
+import FounderCard from '../components/about/FounderCard.astro';
+import Principles from '../components/fit/Principles.astro';
+import TrustStrip from '../components/fit/TrustStrip.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+// Sample milestones for the mockup. TODO-CONFIRM: replace with the real story.
+const steps = [
+  { k: 'The idea', d: 'Trading tools that show their rules, and software that saves hours.' },
+  { k: 'The platform', d: 'Strategy builder, backtests and risk controls in one place.' },
+  { k: 'AI layer', d: 'Copilots and agents added, always with a human approval step.' },
+  { k: 'Next', d: 'More templates, deeper integrations and team features.' },
+];
+---
+<PageLayout title="About" description="One business across trading, software and AI.">
+  <PageHero kicker="About" title="One business across trading, software and AI." intro="Practical tools, clear rules and people in control." />
+  <Section id="story" kicker="Story" title="Why Trade Tech AI exists.">
+    <div class="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
+      <div class="card" data-reveal>
+        <p class="text-lead text-silver-200">Trade Tech AI brings algorithmic trading, digital product development and AI-powered automation together. The aim is practical: help people approach trading through defined rules and structured tools, help businesses build useful digital products, and apply AI to repetitive work, with people staying in control.</p>
+      </div>
+      <FounderCard />
+    </div>
+  </Section>
+  <Section id="journey" kicker="Journey" title="How it is coming together.">
+    <ol class="grid gap-5 md:grid-cols-4">
+      {steps.map((s, i) => (<li class="card" data-reveal><p class="font-display text-3xl ink-gold">0{i + 1}</p><h3 class="text-h3 mt-4">{s.k}</h3><p class="mt-2 text-sm text-silver-400">{s.d}</p></li>))}
+    </ol>
+  </Section>
+  <Section id="principles" accent="data" kicker="Principles" title="What guides the work.">
+    <Principles />
+    <div class="mt-12" data-reveal><TrustStrip /></div>
+  </Section>
+  <CtaBand />
+</PageLayout>

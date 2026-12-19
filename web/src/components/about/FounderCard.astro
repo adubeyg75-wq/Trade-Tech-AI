@@ -1,0 +1,41 @@
+---
+/**
+ * Founder card. Shows the monogram by default. The cropped photo (src/assets/founder/founder.webp) is only
+ * loaded and published when FOUNDER.photoConsent is true. TODO-CONFIRM: written consent + biography.
+ * Animation: a gold ring orbits the monogram while in view (transform only; static under reduced motion).
+ */
+import { Image } from 'astro:assets';
+import { FOUNDER, FOUNDER_PHOTO_CONSENT } from '../../lib/site';
+
+// The photo file lives in web/private/founder/ until consent (see the README there), so nothing is emitted.
+// After consent it is moved to src/assets/founder/ and this glob picks it up; with no file the glob is empty.
+const found = import.meta.glob<{ default: ImageMetadata }>('../../assets/founder/*.{webp,jpg,jpeg,png}', { eager: true });
+const photo = FOUNDER_PHOTO_CONSENT ? (Object.values(found)[0]?.default ?? null) : null;
+---
+<div class="founder card flex items-start gap-4" data-reveal data-inview data-tilt data-tilt-max="4">
+  <div class="founder__avatar" aria-hidden={photo ? undefined : 'true'}>
+    <span class="founder__ring" aria-hidden="true"></span>
+    {photo ? (
+      <Image src={photo} alt={`${FOUNDER.name}, ${FOUNDER.role}`} width={112} height={112} class="founder__img" loading="lazy" />
+    ) : (
+      <span class="founder__mono">{FOUNDER.initials}</span>
+    )}
+  </div>
+  <div>
+    <p class="font-display text-lg font-semibold text-silver-50">{FOUNDER.name}</p>
+    <p class="text-sm text-silver-400">{FOUNDER.role}</p>
+    {FOUNDER.bio ? <p class="mt-3 text-sm text-silver-400">{FOUNDER.bio}</p> : <p class="mt-3 text-xs text-mist">Founder biography pending confirmation.</p>}
+  </div>
+</div>
+
+<style>
+  .founder__avatar { position: relative; flex: none; width: 3.5rem; height: 3.5rem; display: grid; place-items: center; }
+  .founder__ring { position: absolute; inset: -4px; border-radius: 1.2rem; background: conic-gradient(from 0deg, transparent 0 55%, rgb(244 194 61 / 0.9) 75%, transparent 90%); }
+  .founder__ring::after { content: ''; position: absolute; inset: 2px; border-radius: 1.05rem; background: var(--color-navy-900); }
+  .founder__mono, :global(.founder__img) { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 1rem; object-fit: cover; }
+  .founder__mono { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--color-abyss); background: var(--gold-gradient); }
+  @media (prefers-reduced-motion: no-preference) {
+    .founder.is-inview .founder__ring { animation: founder-orbit 6s linear infinite; }
+  }
+  @keyframes founder-orbit { to { transform: rotate(360deg); } }
+</style>

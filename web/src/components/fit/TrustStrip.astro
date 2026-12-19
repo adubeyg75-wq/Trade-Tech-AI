@@ -1,0 +1,65 @@
+---
+/**
+ * Trust & control strip: human approval, guardrails, activity logs, simulated vs real labelling.
+ * Below it, an example activity log scrolls past as a marquee (CSS transform; paused on hover/focus and
+ * static under reduced motion). The log lines are illustrative only.
+ */
+const items = [
+  { t: 'Human approval', d: 'People approve, reject or stop AI actions that need it.', icon: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z M9 12l2 2 4-4' },
+  { t: 'Guardrails', d: 'Loss limits, position caps and a stop control around automation.', icon: 'M4 12h16 M4 6h16 M4 18h16 M8 3v18 M16 3v18' },
+  { t: 'Activity logs', d: 'Every signal, decision and action leaves a record you can review.', icon: 'M6 3h9l4 4v14H6z M9 11h7 M9 15h7 M9 7h3' },
+  { t: 'Simulated vs real', d: 'Demo data is labelled as simulated, everywhere it appears.', icon: 'M3 12h4l3-7 4 14 3-7h4' },
+];
+const log = [
+  'Signal received · demo', 'Risk check passed', 'Approval requested', 'Approved by reviewer', 'Alert prepared · demo',
+  'Record saved', 'Daily limit check OK', 'Kill switch test · simulated', 'Summary drafted · scripted', 'Paper order filled · virtual',
+];
+---
+<div class="trust card">
+  <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {items.map((it) => (
+      <li class="flex gap-3" data-reveal>
+        <span class="trust__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={it.icon} /></svg>
+        </span>
+        <div>
+          <h3 class="font-display text-base text-silver-50">{it.t}</h3>
+          <p class="mt-1 text-sm leading-relaxed text-silver-400">{it.d}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <div class="trust__marquee" tabindex="0" aria-label="Example activity log, illustrative only">
+    <div class="trust__track">
+      {[0, 1].map((k) => (
+        <ul class="trust__row" aria-hidden={k === 1 ? 'true' : undefined}>
+          {log.map((l, i) => (
+            <li><span class="num">#{String(1040 + i).padStart(4, '0')}</span>{l}</li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+  <p class="disclaimer mt-3">Example log entries for illustration only. Not records of real accounts or trades.</p>
+</div>
+
+<style>
+  .trust__icon { flex-shrink: 0; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .9rem; background: rgb(244 194 61 / .1); box-shadow: inset 0 0 0 1px rgb(244 194 61 / .3); color: var(--color-gold-300); }
+  .trust__icon svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .trust__marquee { margin-top: 1.75rem; overflow: hidden; border-radius: 99px; background: rgb(5 7 13 / .6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .05); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .trust__track { display: flex; width: max-content; }
+  .trust__row { display: flex; gap: .6rem; padding: .6rem .3rem; }
+  .trust__row li { display: flex; gap: .5rem; align-items: center; white-space: nowrap; font-size: .75rem; color: var(--color-silver-200); padding: .3rem .8rem; border-radius: 99px; background: rgb(255 255 255 / .03); box-shadow: inset 0 0 0 1px var(--color-line); }
+  .trust__row .num { color: var(--color-gold-300); font-size: .7rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .trust__track { animation: trust-marquee 40s linear infinite; }
+    .trust__marquee:hover .trust__track, .trust__marquee:focus-visible .trust__track { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .trust__track { width: auto; flex-wrap: wrap; }
+    .trust__row:nth-child(2) { display: none; }
+    .trust__row { flex-wrap: wrap; }
+    .trust__marquee { border-radius: 1rem; mask-image: none; }
+  }
+  @keyframes trust-marquee { to { transform: translateX(-50%); } }
+</style>

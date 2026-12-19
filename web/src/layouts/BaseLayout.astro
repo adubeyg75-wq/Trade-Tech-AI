@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import { SITE, withBase } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Home page only: plays the logo intro once per session. Other pages never block on it. */
+  preloader?: boolean;
+  /** Keep a page out of search results (404, thank-you, drafts). */
+  noindex?: boolean;
+}
+const { title = `${SITE.name} | ${SITE.tagline}`, description = SITE.description, preloader = false, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" class={preloader ? 'is-preloading' : 'no-preloader'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#05070d" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical.href} />
+    <link rel="canonical" href={canonical.href} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <!-- M4: same-origin page transitions use the browser's native cross-document View Transitions (see global.css). -->
+    <!--
+      Runs before paint: decides whether the preloader and scroll reveals are used.
+      - reduced motion, or preloader already seen this session -> no preloader
+      - js-motion lets [data-reveal] start hidden; a safety timer un-hides everything if scripts fail.
+    -->
+    <script is:inline>
+      (function () {
+        var h = document.documentElement;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var seen = false;
+        try { seen = sessionStorage.getItem('tta-preloaded') === '1'; } catch (e) {}
+        if (reduce || seen || /[?&]nopreload\b/.test(location.search)) {
+          h.classList.add('no-preloader');
+          h.classList.remove('is-preloading');
+        }
+        if (!reduce) {
+          h.classList.add('js-motion');
+          setTimeout(function () {
+            if (!h.classList.contains('interactions-ready')) h.classList.remove('js-motion');
+          }, 4000);
+        }
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-gold-400 focus:px-4 focus:py-2 focus:text-abyss">Skip to content</a>
+    <slot />
+    <script>
+      import { initInteractions } from '../scripts/interactions';
+      initInteractions();
+    </script>
+  </body>
+</html>

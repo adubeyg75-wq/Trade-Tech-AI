@@ -1,0 +1,15 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import { LEGAL_DRAFT_DATE } from '../lib/site';
+// TODO-CONFIRM: DRAFT text, needs review by a qualified lawyer before launch.
+---
+<PageLayout title="Privacy" description="What we collect and why." noindex>
+  <PageHero kicker="Privacy" title="Privacy" intro="What we collect and why." />
+  <div class="container-x max-w-3xl space-y-10 py-16">
+    <p class="rounded-xl border border-gold-400/30 bg-gold-400/5 p-4 text-sm text-gold-300">Draft for review, {LEGAL_DRAFT_DATE}. Not final legal text.</p>
+    <section id="collect" class="scroll-mt-28"><h2 class="text-h3">What we collect</h2><p class="mt-3 text-silver-400">Only what you send us through the forms: your name, email, and your message or demo request.</p></section>
+    <section id="use" class="scroll-mt-28"><h2 class="text-h3">How we use it</h2><p class="mt-3 text-silver-400">To reply to you. We do not sell your data.</p></section>
+    <section id="contact" class="scroll-mt-28"><h2 class="text-h3">Questions</h2><p class="mt-3 text-silver-400">Write to us through the contact page.</p></section>
+  </div>
+</PageLayout>

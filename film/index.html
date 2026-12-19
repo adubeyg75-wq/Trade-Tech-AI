@@ -1,0 +1,118 @@
+<!doctype html><html><head><style>html,body{margin:0;background:#05070D;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script></head><body>
+<script type="module">
+// Trade Tech AI "Signal Engine" film. Original scene, rendered frame by frame for a scroll-scrubbed video.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+const Q=new URLSearchParams(location.search); const W=+(Q.get('w')||1280), H=+(Q.get('h')||720);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(W,H); renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x05070d); scene.fog=new THREE.FogExp2(0x05070d,0.06);
+const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(35,W/H,0.1,200);
+let seed=11; const rnd=()=>(seed=(seed*16807)%2147483647,(seed-1)/2147483646);
+const TEAL=0x2dd4bf, INDIGO=0x818cf8, GOLD=0xf4c23d;
+
+// floor + grid
+const floor=new THREE.Mesh(new THREE.CircleGeometry(50,64),new THREE.MeshBasicMaterial({color:0x05070d,fog:false}));
+floor.rotation.x=-Math.PI/2; floor.position.y=-1.6; scene.add(floor);
+const grid=new THREE.GridHelper(50,100,TEAL,0x1b2440); grid.position.y=-1.59; grid.material.transparent=true; grid.material.opacity=0.14; scene.add(grid);
+
+// glass candlesticks along an arc
+const glass=c=>new THREE.MeshPhysicalMaterial({color:c,metalness:0,roughness:0.06,transmission:0.92,thickness:0.4,ior:1.4,clearcoat:1,clearcoatRoughness:0.03,emissive:c,emissiveIntensity:0.18,envMapIntensity:1.4});
+const chrome=new THREE.MeshPhysicalMaterial({color:0xe3e7ee,metalness:1,roughness:0.14,clearcoat:1,envMapIntensity:2});
+const gUp=glass(TEAL), gDn=glass(INDIGO);
+const candles=new THREE.Group(); scene.add(candles);
+const N=34; let price=0; const tops=[]; const candleMeshes=[];
+for(let i=0;i<N;i++){
+  const o=price, c=price+(rnd()-0.42)*0.55; price=c;
+  const hi=Math.max(o,c)+rnd()*0.25, lo=Math.min(o,c)-rnd()*0.25, up=c>=o;
+  const x=(i-N/2)*0.42, z=-Math.pow((i-N/2)/N*2,2)*3;
+  const g=new THREE.Group(); g.position.set(x,0,z);
+  const bh=Math.max(0.08,Math.abs(c-o));
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.22,bh,0.22,1,1,1),up?gUp:gDn); body.position.y=(o+c)/2; g.add(body);
+  const wick=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,hi-lo,12),chrome); wick.position.y=(hi+lo)/2; g.add(wick);
+  candles.add(g); tops.push(new THREE.Vector3(x,c,z)); candleMeshes.push(g);
+}
+candles.position.y=-0.6;
+// price line tube through the closes
+const curve=new THREE.CatmullRomCurve3(tops.map(p=>p.clone().add(new THREE.Vector3(0,0.35-0.6,0))));
+const lineMat=new THREE.MeshBasicMaterial({color:TEAL}); const lineGeo=new THREE.TubeGeometry(curve,400,0.022,10,false);
+const line=new THREE.Mesh(lineGeo,lineMat); scene.add(line);
+const head=new THREE.Mesh(new THREE.SphereGeometry(0.07,24,24),new THREE.MeshBasicMaterial({color:0xffffff})); scene.add(head);
+
+// AI core behind the chart
+const core=new THREE.Group(); core.position.set(0,2.6,-5); scene.add(core);
+// Trade Tech AI logo, extruded in 3D from the official SVG shapes (chrome T, gold A + swoosh, blue bars)
+const goldMat0=new THREE.MeshPhysicalMaterial({color:GOLD,metalness:1,roughness:0.18,clearcoat:1,envMapIntensity:2.2});
+const silverMat=new THREE.MeshPhysicalMaterial({color:0xeef0f3,metalness:1,roughness:0.12,clearcoat:1,envMapIntensity:2.4});
+const blueMat=new THREE.MeshStandardMaterial({color:0x5cb6ff,emissive:0x1663d6,emissiveIntensity:1.6,metalness:0.3,roughness:0.3});
+const logo=new THREE.Group(); core.add(logo);
+const ext={depth:22,bevelEnabled:true,bevelThickness:5,bevelSize:3,bevelSegments:4,curveSegments:32};
+const poly=(pts)=>{const sh=new THREE.Shape(); sh.moveTo(pts[0],pts[1]); for(let i=2;i<pts.length;i+=2) sh.lineTo(pts[i],pts[i+1]); sh.closePath(); return sh;};
+const add=(shape,mat)=>{const g=new THREE.ExtrudeGeometry(shape,ext); const m=new THREE.Mesh(g,mat); logo.add(m); return m;};
+add(poly([332,115,655,115,620,172,312,172]),silverMat);
+add(poly([440,172,518,172,472,300,394,300]),silverMat);
+const sw=new THREE.Shape(); sw.moveTo(288,331); sw.bezierCurveTo(520,306,772,226,902,94); sw.lineTo(921,104); sw.bezierCurveTo(786,246,545,322,288,331); add(sw,goldMat0);
+add(poly([950,58,892,76,928,112]),goldMat0);
+add(poly([668,115,732,115,882,325,810,325,698,182,612,325,540,325]),goldMat0);
+[[660,305,20],[684,289,36],[708,271,54],[732,253,72]].forEach(([x,y,h])=>add(poly([x,y,x+16,y,x+16,y+h,x,y+h]),blueMat));
+// SVG y points down: flip, centre and scale to fit inside the rings
+logo.scale.set(0.0034,-0.0034,0.0034); logo.position.set(-620*0.0034,195*0.0034,-0.04);
+const heart={material:{emissiveIntensity:0},scale:{setScalar(){}}};
+const halo=new THREE.PointLight(0x5cb6ff,4,6); halo.position.set(0,0,1.2); core.add(halo);
+const goldMat=new THREE.MeshPhysicalMaterial({color:GOLD,metalness:1,roughness:0.2,clearcoat:1,envMapIntensity:2});
+const rings=[1.45,1.75,2.1].map((r,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,0.025+i*0.006,24,220),i===1?goldMat:chrome); core.add(m); return m;});
+// data streams: particles flowing from candle tops into the core
+const S=900; const sp=new Float32Array(S*3), sc=new Float32Array(S*3), sOff=[], sSrc=[];
+for(let i=0;i<S;i++){ sOff.push(rnd()); sSrc.push(Math.floor(rnd()*N)); const c=new THREE.Color(rnd()<0.5?TEAL:(rnd()<0.6?INDIGO:GOLD)); sc.set([c.r,c.g,c.b],i*3); }
+const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.4,'rgba(255,255,255,0.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.BufferAttribute(sp,3)); sg.setAttribute('color',new THREE.BufferAttribute(sc,3));
+const streams=new THREE.Points(sg,new THREE.PointsMaterial({size:0.08,map:dotTex,alphaTest:0.01,vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})); scene.add(streams);
+// shield dome (control chapter)
+const shield=new THREE.Mesh(new THREE.SphereGeometry(9,64,32,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:GOLD,wireframe:true,transparent:true,opacity:0,depthWrite:false}));
+shield.position.y=-1.6; scene.add(shield);
+const ground=new THREE.Mesh(new THREE.RingGeometry(8.9,9,160),new THREE.MeshBasicMaterial({color:GOLD,transparent:true,opacity:0,side:THREE.DoubleSide})); ground.rotation.x=-Math.PI/2; ground.position.y=-1.58; scene.add(ground);
+
+const key=new THREE.PointLight(0xffffff,16,40); scene.add(key);
+const tl=new THREE.PointLight(TEAL,10,25); tl.position.set(-5,2,2); scene.add(tl);
+const il=new THREE.PointLight(INDIGO,10,25); il.position.set(5,3,-3); scene.add(il);
+const gl=new THREE.PointLight(GOLD,0,25); gl.position.set(0,4,-4); scene.add(gl);
+
+const composer=new EffectComposer(renderer); composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W,H),0.45,0.4,0.9)); composer.addPass(new OutputPass());
+const ease=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+const lerp=(a,b,t)=>a+(b-a)*t; const v=new THREE.Vector3();
+// camera keyframes: [pos, target]
+const K=[[[-9,0.4,4.2],[-2.5,-0.6,-0.5]],[[-1.5,0.8,5.5],[1.5,-0.2,0]],[[4.2,2.0,3.4],[0,2.2,-5]],[[1.6,3.4,0.6],[0,2.5,-5]],[[0,7.5,13],[0,0.6,-2.5]]];
+function camAt(t){const s=t*(K.length-1); const i=Math.min(K.length-2,Math.floor(s)); const f=ease(s-i); const a=K[i],b=K[i+1];
+  camera.position.set(lerp(a[0][0],b[0][0],f),lerp(a[0][1],b[0][1],f),lerp(a[0][2],b[0][2],f));
+  camera.lookAt(lerp(a[1][0],b[1][0],f),lerp(a[1][1],b[1][1],f),lerp(a[1][2],b[1][2],f));}
+window.renderFrame=(f,total)=>{
+  const t=f/(total-1), time=t*14;
+  camAt(t);
+  // chapter 1 market: candles rise in one by one
+  candleMeshes.forEach((g,i)=>{const k=sm(i/N*0.12-0.02,i/N*0.12+0.04,t); g.scale.set(1,Math.max(0.001,k),1);});
+  // chapter 2 strategy: price line draws
+  const draw=sm(0.1,0.42,t); lineGeo.setDrawRange(0,Math.floor(lineGeo.index.count*draw)); curve.getPointAt(Math.max(0.001,draw),v); head.position.copy(v); head.visible=draw>0.01&&draw<0.999;
+  // chapter 3 engine: streams fly to core
+  const flow=sm(0.42,0.6,t); streams.material.opacity=flow*0.9*(1-sm(0.9,1,t)*0.5);
+  for(let i=0;i<S;i++){const p=(sOff[i]+time*0.18)%1; const a=tops[sSrc[i]]; const bx=a.x, by=a.y-0.25, bz=a.z; const cx=0,cy=2.6,cz=-5;
+    const mx=(bx+cx)/2+Math.sin(i)*0.8, my=Math.max(by,cy)+1.2, mz=(bz+cz)/2; const u=p, w=1-u;
+    sp[i*3]=w*w*bx+2*w*u*mx+u*u*cx; sp[i*3+1]=w*w*by+2*w*u*my+u*u*cy; sp[i*3+2]=w*w*bz+2*w*u*mz+u*u*cz;}
+  sg.attributes.position.needsUpdate=true;
+  core.rotation.y=Math.sin(time*0.5)*0.55; core.rotation.x=Math.sin(time*0.35)*0.12; halo.intensity=1.5+flow*1.5; heart.material.emissiveIntensity=0.9+flow*0.9+Math.sin(time*3)*0.25; heart.scale.setScalar(1+flow*0.35);
+  rings.forEach((r,i)=>{r.rotation.x=Math.PI/2+Math.sin(time*0.4+i)*0.6; r.rotation.y=time*(0.3+i*0.15)*(i%2?-1:1);});
+  core.scale.setScalar(0.5+sm(0.3,0.55,t)*0.5); core.position.y=2.6+Math.sin(time*0.7)*0.08;
+  // chapter 4 control: gold shield wraps everything
+  const ctl=sm(0.78,0.96,t); shield.material.opacity=ctl*0.16; ground.material.opacity=ctl*0.9; shield.scale.set(1,ctl,1); gl.intensity=ctl*12;
+  key.position.set(Math.cos(time*0.5)*6,4,Math.sin(time*0.5)*6+2);
+  composer.render();
+};
+window.ready=true;
+</script></body></html>

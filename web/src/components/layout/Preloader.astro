@@ -1,0 +1,97 @@
+---
+import Logo from '../brand/Logo';
+---
+<!--
+  Preloader: plays the logo intro once per browser session, then hands off to the hero.
+  Skipped entirely under prefers-reduced-motion (html.no-preloader is set by the inline head script).
+  Skippable with the button, Escape/Enter/Space, or a click anywhere. Hard cap of ~3.6s.
+-->
+<div id="preloader" class="preloader" role="status" aria-live="polite" aria-label="Loading Trade Tech AI">
+  <div class="preloader__grid" aria-hidden="true"></div>
+  <div class="preloader__inner">
+    <Logo idPrefix="pre" className="preloader__logo" startHidden shimmer />
+    <div class="preloader__meter" aria-hidden="true"><span></span></div>
+  </div>
+  <button type="button" class="preloader__skip" data-preloader-skip>Skip intro</button>
+</div>
+
+<style>
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(60% 50% at 50% 55%, rgb(22 99 214 / 0.16), transparent 70%),
+      var(--color-abyss);
+    transition: opacity 0.6s var(--ease-out-expo), visibility 0s linear 0.6s;
+  }
+  .preloader__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(148 163 184 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(148 163 184 / 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(50% 45% at 50% 50%, #000 20%, transparent 75%);
+  }
+  .preloader__inner { position: relative; display: grid; justify-items: center; gap: 2.2rem; }
+  :global(.preloader__logo) { width: min(58vw, 340px); height: auto; }
+  .preloader__meter { width: 9rem; height: 2px; border-radius: 2px; background: rgb(148 163 184 / 0.16); overflow: hidden; }
+  .preloader__meter span {
+    display: block; height: 100%; width: 100%;
+    background: var(--gold-gradient);
+    transform: scaleX(0); transform-origin: left;
+    animation: meter 2.3s var(--ease-in-out-circ) forwards;
+  }
+  @keyframes meter { to { transform: scaleX(1); } }
+  .preloader__skip {
+    position: absolute;
+    bottom: max(1.5rem, env(safe-area-inset-bottom));
+    right: 1.5rem;
+    font-size: 0.8rem;
+    color: var(--color-silver-400);
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(212 216 222 / 0.2);
+    transition: color 0.2s, box-shadow 0.2s;
+  }
+  .preloader__skip:hover { color: var(--color-silver-50); box-shadow: inset 0 0 0 1px rgb(212 216 222 / 0.5); }
+  .preloader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+  :global(html.no-preloader) .preloader { display: none; }
+</style>
+
+<script>
+  import { playLogoIntro } from '../../lib/logoAnimation';
+
+  const el = document.getElementById('preloader');
+  const html = document.documentElement;
+
+  const finish = () => {
+    if (!el || el.classList.contains('is-done')) return;
+    el.classList.add('is-done');
+    html.classList.remove('is-preloading');
+    try { sessionStorage.setItem('tta-preloaded', '1'); } catch { /* storage blocked */ }
+    (window as Window & { __ttaReady?: boolean }).__ttaReady = true;
+    window.dispatchEvent(new CustomEvent('tta:ready'));
+    window.setTimeout(() => el.remove(), 700);
+  };
+
+  if (!el || html.classList.contains('no-preloader')) {
+    el?.remove();
+    (window as Window & { __ttaReady?: boolean }).__ttaReady = true;
+    window.dispatchEvent(new CustomEvent('tta:ready'));
+  } else {
+    const svg = el.querySelector<SVGSVGElement>('svg[data-logo]');
+    const tl = svg ? playLogoIntro(svg, { speed: 1.15, delay: 0.1 }) : null;
+    if (tl) tl.eventCallback('onComplete', () => window.setTimeout(finish, 280));
+    else finish();
+
+    const hardCap = window.setTimeout(finish, 3600);
+    const skip = () => { window.clearTimeout(hardCap); tl?.progress(1); finish(); };
+    el.querySelector('[data-preloader-skip]')?.addEventListener('click', skip);
+    el.addEventListener('click', skip);
+    window.addEventListener('keydown', (e) => { if (['Escape', 'Enter', ' '].includes(e.key)) skip(); }, { once: true });
+  }
+</script>

@@ -1,0 +1,9 @@
+---
+/** Visible marker for content that lands in a later milestone. Remove when the section is built. */
+interface Props { milestone: number; note?: string }
+const { milestone, note } = Astro.props;
+---
+<p class="mt-8 inline-flex items-center gap-2 rounded-full border border-dashed border-silver-400/30 px-3.5 py-1.5 text-xs text-mist" data-reveal>
+  <span class="size-1.5 rounded-full bg-gold-400/70" aria-hidden="true"></span>
+  {note ?? 'Full interactive section arrives in'} milestone {milestone}
+</p>

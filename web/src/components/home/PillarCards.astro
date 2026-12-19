@@ -1,0 +1,40 @@
+---
+/** Home: three large pillar cards that lead to the deeper pages. Hover tilts the glow (CSS only). */
+import { CandlestickChart, CodeXml, Sparkles } from 'lucide-react';
+import { withBase } from '../../lib/site';
+const cards = [
+  { key: 'trade', icon: CandlestickChart, name: 'Trade', title: 'Rules you can read, test and stop.', line: 'Strategy builder, backtests on simulated prices, risk dials and a kill switch.', points: ['Strategy builder', 'Backtest simulator', 'Risk controls'], href: withBase('/trade/') },
+  { key: 'tech', icon: CodeXml, name: 'Tech', title: 'Websites and software that connect.', line: 'Sites, web apps, dashboards and API integrations built to work together.', points: ['Websites and web apps', 'Dashboards', 'Integrations'], href: withBase('/tech/') },
+  { key: 'ai', icon: Sparkles, name: 'AI', title: 'AI does the busywork. People decide.', line: 'Copilots, agents and automated workflows with a human approval step.', points: ['Trading copilot', 'Business agents', 'Workflow automation'], href: withBase('/ai/') },
+];
+---
+<div class="grid gap-5 lg:grid-cols-3">
+  {cards.map((c, i) => (
+    <a href={c.href} class={`pillar-card pillar-card--${c.key} group`} data-reveal style={`--i:${i}`}>
+      <span class="pillar-card__glow" aria-hidden="true"></span>
+      <span class="pillar-card__icon"><c.icon className="size-5" aria-hidden /></span>
+      <p class="mt-6 text-sm font-medium pillar-card__name">{c.name}</p>
+      <h3 class="text-h3 mt-2">{c.title}</h3>
+      <p class="mt-3 text-sm text-silver-400">{c.line}</p>
+      <ul class="mt-6 space-y-2 text-sm text-silver-200">
+        {c.points.map((p) => <li class="flex items-center gap-2"><span class="pillar-card__dot" aria-hidden="true"></span>{p}</li>)}
+      </ul>
+      <span class="pillar-card__more">Explore {c.name} <span aria-hidden="true">→</span></span>
+    </a>
+  ))}
+</div>
+<style>
+  .pillar-card { --accent: var(--color-gold-400); position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 26rem; padding: 2rem; border-radius: var(--radius-card); border: 1px solid var(--color-line); background: linear-gradient(180deg, rgb(255 255 255 / 0.03), rgb(255 255 255 / 0.01)); transition: transform 0.6s var(--ease-out-expo), border-color 0.4s; }
+  .pillar-card--trade { --accent: var(--color-trade); }
+  .pillar-card--tech { --accent: var(--color-tech); }
+  .pillar-card--ai { --accent: var(--color-ai-to); }
+  .pillar-card:hover { transform: translate3d(0, -6px, 0); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .pillar-card__glow { position: absolute; z-index: -1; width: 22rem; height: 22rem; right: -8rem; top: -8rem; border-radius: 999px; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent); transition: transform 0.8s var(--ease-out-expo); }
+  .pillar-card:hover .pillar-card__glow { transform: translate3d(-4rem, 4rem, 0) scale(1.3); }
+  .pillar-card__icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .pillar-card__name { color: var(--accent); }
+  .pillar-card__dot { width: 0.4rem; height: 0.4rem; border-radius: 2px; transform: rotate(45deg); background: var(--accent); }
+  .pillar-card__more { margin-top: auto; padding-top: 2rem; font-weight: 600; color: var(--color-silver-100); }
+  .pillar-card__more span { display: inline-block; transition: transform 0.4s var(--ease-out-expo); }
+  .pillar-card:hover .pillar-card__more span { transform: translate3d(6px, 0, 0); }
+</style>

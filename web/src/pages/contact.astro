@@ -1,0 +1,12 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Section from '../components/layout/Section.astro';
+import ContactBlock from '../components/contact/ContactBlock.astro';
+---
+<PageLayout title="Contact" description="Book a demo or tell us about a project.">
+  <PageHero kicker="Contact" title="Tell us what you want to build." intro="Book a demo of the trading tools or talk to us about a website, software or AI project." />
+  <Section id="contact" kicker="Get in touch" title="Two ways to start.">
+    <ContactBlock sourcePage="/contact/" eager />
+  </Section>
+</PageLayout>

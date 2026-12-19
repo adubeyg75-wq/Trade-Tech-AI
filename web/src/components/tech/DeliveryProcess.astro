@@ -1,0 +1,98 @@
+---
+/**
+ * Delivery process infographic: Discover → Design → Build → Launch → Improve.
+ * A connecting path is drawn as you scroll (GSAP ScrollTrigger scrub on stroke-dashoffset of a pathLength=1 path)
+ * and each node lights up when the line reaches it. Horizontal wave on desktop, vertical line on mobile.
+ * Reduced motion: fully drawn, all nodes lit.
+ */
+const steps = [
+  { t: 'Discover', d: 'Understand the business, the users, the goals and the requirements.' },
+  { t: 'Design', d: 'Plan the experience and the solution before code is written.' },
+  { t: 'Build', d: 'Develop the website, software or integration in reviewable steps.' },
+  { t: 'Launch', d: 'Deploy, check and hand over the finished work.' },
+  { t: 'Improve', d: 'Refine and maintain it as your needs change.' },
+];
+---
+<div class="dp card" data-dp>
+  <h3 class="text-h3">How a project runs</h3>
+  <p class="mt-1 text-sm text-silver-400">An illustrative delivery path. Scope and timing are agreed per project.</p>
+
+  <div class="dp__wrap">
+    <svg class="dp__svg dp__svg--h" viewBox="0 0 1000 160" preserveAspectRatio="none" aria-hidden="true">
+      <path class="dp__track" d="M20,80 C60,80 70,80 100,80 C150,20 250,20 300,80 S450,140 500,80 S650,20 700,80 S850,140 900,80 C930,80 950,80 980,80" />
+      <path class="dp__line" data-dp-line pathLength="1" d="M20,80 C60,80 70,80 100,80 C150,20 250,20 300,80 S450,140 500,80 S650,20 700,80 S850,140 900,80 C930,80 950,80 980,80" />
+    </svg>
+    <svg class="dp__svg dp__svg--v" viewBox="0 0 20 1000" preserveAspectRatio="none" aria-hidden="true">
+      <path class="dp__track" d="M10,0 V1000" />
+      <path class="dp__line" data-dp-line pathLength="1" d="M10,0 V1000" />
+    </svg>
+    <ol class="dp__nodes">
+      {steps.map((s, i) => (
+        <li class="dp__node" data-dp-node style={`--i:${i}`}>
+          <span class="dp__dot"><span class="num">{i + 1}</span></span>
+          <div class="dp__txt">
+            <h4 class="font-display text-base text-silver-50">{s.t}</h4>
+            <p class="mt-1 text-[0.82rem] leading-relaxed text-silver-400">{s.d}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style>
+  .dp__wrap { position: relative; margin-top: 2rem; }
+  .dp__svg { position: absolute; overflow: visible; pointer-events: none; }
+  .dp__track, .dp__line { fill: none; stroke-linecap: round; }
+  .dp__track { vector-effect: non-scaling-stroke; }
+  .dp__track { stroke: rgb(129 140 248 / .15); stroke-width: 2; stroke-dasharray: 3 6; }
+  .dp__line { stroke: var(--color-tech); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; filter: drop-shadow(0 0 6px rgb(129 140 248 / .7)); }
+  .dp__svg--h { display: none; }
+  .dp__svg--v { left: 1.1rem; top: 1.25rem; bottom: 1.25rem; width: 20px; height: calc(100% - 2.5rem); transform: translateX(-10px); }
+  .dp__nodes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; position: relative; }
+  .dp__node { display: flex; gap: 1rem; align-items: flex-start; }
+  .dp__dot { position: relative; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: 99px; display: grid; place-items: center; background: var(--color-navy-900); box-shadow: inset 0 0 0 1.5px rgb(129 140 248 / .4); color: var(--color-tech); font-size: .8rem; transition: background .5s, color .5s, box-shadow .5s, transform .5s var(--ease-out-expo); }
+  .dp__node.is-lit .dp__dot { background: var(--color-tech); color: var(--color-abyss); box-shadow: 0 0 0 6px rgb(129 140 248 / .15), 0 0 24px rgb(129 140 248 / .6); transform: scale(1.08); }
+  .dp__txt { transition: opacity .5s, transform .6s var(--ease-out-expo); }
+  :global(.js-motion) .dp__node:not(.is-lit) .dp__txt { opacity: .4; }
+
+  @media (min-width: 1024px) {
+    .dp__svg--h { display: block; left: 0; right: 0; top: 0; width: 100%; height: 160px; }
+    .dp__svg--v { display: none; }
+    .dp__nodes { grid-template-columns: repeat(5, 1fr); gap: 1.25rem; padding-top: 0; }
+    .dp__node { flex-direction: column; align-items: center; text-align: center; }
+    /* Dots sit where the wave crosses y=80 (x = 10%, 30%, 50%, 70%, 90%), the centres of five equal columns. */
+    .dp__dot { margin-top: 62px; }
+    .dp__txt { margin-top: 3.5rem; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const root = document.querySelector<HTMLElement>('[data-dp]');
+  if (root) {
+    const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-dp-node]'));
+    const lines = Array.from(root.querySelectorAll<SVGPathElement>('[data-dp-line]'));
+    const lightUpTo = (p: number) => nodes.forEach((n, i) => n.classList.toggle('is-lit', p >= i / (nodes.length - 1) - 0.02));
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.set(lines, { strokeDashoffset: 1 });
+      lightUpTo(-1);
+      const tw = gsap.to(lines, {
+        strokeDashoffset: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: root.querySelector('.dp__wrap'),
+          start: 'top 75%',
+          end: 'bottom 55%',
+          scrub: 0.5,
+          onUpdate: (self) => lightUpTo(self.progress),
+        },
+      });
+      return () => tw.kill();
+    });
+    mm.add('(prefers-reduced-motion: reduce)', () => lightUpTo(1));
+  }
+</script>

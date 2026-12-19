@@ -1,0 +1,18 @@
+# Cloudflare Workers + D1 deployment (optional). Copy to wrangler.toml and fill in the IDs.
+# Steps are in README.md → "Deploy". Requires `npm i -D wrangler` in api/.
+name = "tradetechai-api"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tradetechai"
+database_id = "TODO-CONFIRM-d1-database-id"
+migrations_dir = "drizzle"
+
+[vars]
+# TODO-CONFIRM: production website domain(s).
+ALLOWED_ORIGINS = "https://tradetechai.example"
+SITE_URL = "https://tradetechai.example"
+# Secret (not here): wrangler secret put ADMIN_TOKEN
